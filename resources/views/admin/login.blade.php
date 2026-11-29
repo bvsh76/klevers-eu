@@ -12,5 +12,6 @@
             <p class="error">{{ $message }}</p>
         @enderror
         <button type="submit">Войти</button>
+        <a href="{{ route('admin.password.request') }}" class="muted">Забыли пароль?</a>
     </form>
 </x-admin.layout>
