@@ -42,6 +42,7 @@ class PublicPagesRenderTest extends TestCase
             'price' => $price,
             'price_period' => 'month',
             'is_featured' => $featured,
+            'show_on_home' => $featured,
             'is_active' => $active,
         ]);
     }

@@ -100,6 +100,7 @@ class PackageController extends Controller
             'price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'price_period' => ['nullable', 'required_with:price', Rule::enum(PricePeriod::class)],
             'is_featured' => ['boolean'],
+            'show_on_home' => ['boolean'],
             'is_active' => ['boolean'],
             'sort' => ['nullable', 'integer', 'min:0'],
         ];
@@ -126,6 +127,7 @@ class PackageController extends Controller
         $package->price = filled($data['price'] ?? null) ? $data['price'] : null;
         $package->price_period = $package->price === null ? null : ($data['price_period'] ?? null);
         $package->is_featured = (bool) ($data['is_featured'] ?? false);
+        $package->show_on_home = (bool) ($data['show_on_home'] ?? false);
         $package->is_active = (bool) ($data['is_active'] ?? false);
         $package->sort = (int) ($data['sort'] ?? 0);
 

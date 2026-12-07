@@ -62,6 +62,11 @@
                 <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $item->is_featured))>
                 Выделить как рекомендуемый
             </label>
+            <label class="check">
+                <input type="hidden" name="show_on_home" value="0">
+                <input type="checkbox" name="show_on_home" value="1" @checked(old('show_on_home', $item->show_on_home))>
+                Показывать на главной
+            </label>
         </div>
 
         <div class="actions">

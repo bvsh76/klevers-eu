@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['service_id', 'key', 'title', 'description', 'features', 'price', 'price_period', 'is_featured', 'is_active', 'sort'])]
+#[Fillable(['service_id', 'key', 'title', 'description', 'features', 'price', 'price_period', 'is_featured', 'show_on_home', 'is_active', 'sort'])]
 class Package extends Model
 {
     use HasTranslations;
@@ -23,6 +23,7 @@ class Package extends Model
             'price' => 'decimal:2',
             'price_period' => PricePeriod::class,
             'is_featured' => 'boolean',
+            'show_on_home' => 'boolean',
             'is_active' => 'boolean',
             'sort' => 'integer',
         ];

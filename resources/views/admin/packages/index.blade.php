@@ -12,6 +12,7 @@
                 <th>Цена</th>
                 <th>Активен</th>
                 <th>Выделен</th>
+                <th>На главной</th>
                 <th>Порядок</th>
             </tr>
         </thead>
@@ -24,10 +25,11 @@
                     <td>{{ $item->isOnRequest() ? 'по запросу' : $item->price.' € '.$item->price_period?->label() }}</td>
                     <td>{{ $item->is_active ? 'да' : 'нет' }}</td>
                     <td>{{ $item->is_featured ? 'да' : '' }}</td>
+                    <td>{{ $item->show_on_home ? 'да' : '' }}</td>
                     <td>{{ $item->sort }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7">Пока пусто.</td></tr>
+                <tr><td colspan="8">Пока пусто.</td></tr>
             @endforelse
         </tbody>
     </table>

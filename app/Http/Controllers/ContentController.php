@@ -34,7 +34,7 @@ class ContentController extends Controller
             'locale' => $locale,
             'services' => $visible(Service::published()->ordered()->get()),
             'segments' => $visible(Segment::published()->ordered()->get()),
-            'packages' => Package::active()->where('is_featured', true)->ordered()->with('service')->get()
+            'packages' => Package::active()->where('show_on_home', true)->ordered()->with('service')->get()
                 ->filter(fn (Package $package) => $package->service?->localizedUrl($locale) !== null
                     && filled($package->getTranslation('title', $locale, false)))
                 ->values(),
