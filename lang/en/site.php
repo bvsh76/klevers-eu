@@ -87,4 +87,5 @@ return [
     'coming_soon_contact' => 'In the meantime, contact us:',
     'error_403_title' => 'Access denied',
     'error_403_text' => 'You do not have permission to view this page.',
+    'prices_exclude_vat' => 'Prices exclude VAT.',
 ];

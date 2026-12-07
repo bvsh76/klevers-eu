@@ -87,4 +87,5 @@ return [
     'coming_soon_contact' => 'Seni võtke meiega ühendust:',
     'error_403_title' => 'Juurdepääs keelatud',
     'error_403_text' => 'Teil puudub sellele lehele juurdepääs.',
+    'prices_exclude_vat' => 'Hinnad ei sisalda käibemaksu.',
 ];
