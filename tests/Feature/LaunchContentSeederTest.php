@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\PricePeriod;
 use App\Models\Package;
+use App\Models\Page;
 use App\Models\Segment;
 use App\Models\Service;
 use Database\Seeders\LaunchContentSeeder;
+use Database\Seeders\SystemPagesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,6 +49,32 @@ class LaunchContentSeederTest extends TestCase
         $onRequest = Package::where('key', 'business-plus')->first();
         $this->assertTrue($onRequest->isOnRequest());
         $this->assertNull($onRequest->price_period);
+    }
+
+    public function test_fills_empty_system_pages_only(): void
+    {
+        $this->seed(SystemPagesSeeder::class);
+        Page::where('key', 'about')->first()->setTranslation('body', 'ru', '<p>Свой текст</p>')->save();
+
+        $this->seed(LaunchContentSeeder::class);
+
+        $home = Page::where('key', 'home')->first();
+        $this->assertSame('Финансовый партнёр для вашего бизнеса в Эстонии', $home->getTranslation('title', 'ru'));
+        $this->assertSame('Your financial partner for business in Estonia', $home->getTranslation('title', 'en'));
+        $this->assertStringContainsString('<h2>Почему Klevers</h2>', $home->getTranslation('body', 'ru'));
+        $this->assertStringContainsString('<li>Телефон: +372 53402513</li>', Page::where('key', 'contacts')->first()->getTranslation('body', 'ru'));
+
+        $about = Page::where('key', 'about')->first();
+        $this->assertSame('<p>Свой текст</p>', $about->getTranslation('body', 'ru'));
+        $this->assertNotSame('О Klevers', $about->getTranslation('title', 'ru'));
+
+        $this->get('/ru')->assertOk()
+            ->assertSee('Финансовый партнёр для вашего бизнеса в Эстонии')
+            ->assertSee('60+ клиентов · 8 лет на рынке')
+            ->assertSee('Бесплатная консультация 15–30 минут')
+            ->assertSee('Почему Klevers')
+            ->assertSee('Start+')
+            ->assertSee('Цены указаны без НДС');
     }
 
     public function test_rerun_does_not_overwrite_admin_edits(): void

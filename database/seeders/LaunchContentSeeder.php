@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Package;
+use App\Models\Page;
 use App\Models\Segment;
 use App\Models\Service;
 use Illuminate\Database\Seeder;
@@ -10,6 +11,7 @@ use Illuminate\Database\Seeder;
 /**
  * Утверждённая структура и тексты к запуску (RU, EN). ET — отдельно после вычитки.
  * Безопасен для production: запись с существующим key не трогается — правки из админки не перезаписываются.
+ * Системные страницы (home, about, contacts) заполняются, только если у них пустые intro и body на всех языках.
  * Запуск: php artisan db:seed --class=LaunchContentSeeder --force
  */
 class LaunchContentSeeder extends Seeder
@@ -61,6 +63,116 @@ class LaunchContentSeeder extends Seeder
                 'sort' => $i,
             ]);
         }
+
+        foreach ($this->pages() as $key => $fields) {
+            $page = Page::where('key', $key)->first();
+
+            if ($page === null || array_filter($page->getTranslations('intro')) || array_filter($page->getTranslations('body'))) {
+                continue;
+            }
+
+            foreach ($fields as $field => $values) {
+                foreach ($values as $locale => $value) {
+                    $page->setTranslation($field, $locale, $value);
+                }
+            }
+            $page->save();
+        }
+    }
+
+    private function pages(): array
+    {
+        return [
+            'home' => [
+                'title' => $this->t('Финансовый партнёр для вашего бизнеса в Эстонии', 'Your financial partner for business in Estonia'),
+                'intro' => $this->t(
+                    'Консультируем по налогам, финансам и развитию бизнеса и берём на себя бухгалтерию — чтобы вы занимались делом, а не отчётами. На русском, эстонском и английском.',
+                    'We advise on taxes, finance and business development and take care of your accounting — so you can focus on your business, not on reports. In English, Estonian and Russian.',
+                ),
+                'body' => $this->t(
+                    $this->listBlock('Почему Klevers', [
+                        'Сначала разбираемся в вашей ситуации, потом предлагаем решение — без лишних услуг.',
+                        'Объясняем эстонские налоги понятным языком, на вашем языке.',
+                        'Один партнёр для консультаций и учёта: бухгалтер знает ваши цели, консультант видит ваши цифры.',
+                        'Пакеты с ценами заранее — без сюрпризов в счёте.',
+                    ]),
+                    $this->listBlock('Why Klevers', [
+                        'We understand your situation first, then propose a solution — no unnecessary services.',
+                        'We explain Estonian taxes in plain language, in your language.',
+                        'One partner for advice and accounting: your accountant knows your goals, your consultant sees your numbers.',
+                        'Packages with prices upfront — no surprises on the invoice.',
+                    ]),
+                ),
+                'meta_title' => $this->t('Klevers — бухгалтерия и консультирование в Эстонии', 'Klevers — accounting and consulting in Estonia'),
+                'meta_description' => $this->t(
+                    'Налоговое, финансовое и бизнес-консультирование, бухгалтерия для эстонских фирм. Пакеты с ценами, бесплатная консультация.',
+                    'Tax, financial and business consulting, accounting for Estonian companies. Fixed-price packages, free consultation.',
+                ),
+            ],
+            'about' => [
+                'title' => $this->t('О Klevers', 'About Klevers'),
+                'intro' => $this->t(
+                    'Консалтинг и бухгалтерия для предпринимателей в Эстонии и ЕС.',
+                    'Consulting and accounting for entrepreneurs in Estonia and the EU.',
+                ),
+                'body' => $this->t(
+                    $this->body(
+                        [null, 'Klevers — частная эстонская компания, работаем с 2018 года. Мы помогаем предпринимателям принимать финансовые решения спокойно: консультируем по налогам, финансам и развитию бизнеса и ведём бухгалтерию.'],
+                        ['Наш подход.', 'Бухгалтерия для нас — не обязанность перед налоговой, а источник цифр для ваших решений. Поэтому мы сначала разбираемся в ситуации, объясняем без жаргона и только потом предлагаем услуги.'],
+                        ['Языки.', 'Работаем на русском, эстонском и английском.'],
+                        ['Команда.', 'Марина Шипунова, основатель и генеральный директор. Более 30 лет работает бухгалтером и финансовым менеджером в торговых, производственных, сервисных и некоммерческих компаниях. Опыт с разными клиентами помогает задавать правильные вопросы и быстро вникать в детали вашего бизнеса.'],
+                    ),
+                    $this->body(
+                        [null, 'Klevers is a private Estonian company, operating since 2018. We help entrepreneurs make financial decisions with confidence: we advise on taxes, finance and business development and keep the books.'],
+                        ['Our approach.', 'For us, accounting is not just an obligation to the tax office but a source of numbers for your decisions. So we first understand your situation, explain without jargon, and only then propose services.'],
+                        ['Languages.', 'We work in English, Estonian and Russian.'],
+                        ['Team.', 'Marina Shipunova, founder and CEO. More than 30 years of experience as an accountant and financial manager in trading, manufacturing, service and non-profit companies. Working with a wide range of clients helps her ask the right questions and quickly get to grips with the details of your business.'],
+                    ),
+                ),
+                'meta_title' => $this->t('О компании Klevers — консалтинг и бухгалтерия в Эстонии', 'About Klevers — consulting and accounting in Estonia'),
+                'meta_description' => $this->t(
+                    'Klevers — консультации по налогам и финансам и бухгалтерия для предпринимателей в Эстонии и ЕС. Наш подход и команда.',
+                    'Klevers — tax and financial advice and accounting for entrepreneurs in Estonia and the EU. Our approach and team.',
+                ),
+            ],
+            'contacts' => [
+                'title' => $this->t('Свяжитесь с нами', 'Contact us'),
+                'intro' => $this->t(
+                    'Первая консультация 15–30 минут — бесплатно. Расскажите о своей ситуации, и мы ответим в течение рабочего дня.',
+                    'Your first 15–30 minute consultation is free. Tell us about your situation and we will reply within one business day.',
+                ),
+                'body' => $this->t(
+                    $this->body([null, 'Оставьте заявку через форму или выберите удобное время в календаре.'])."\n".$this->listBlock(null, [
+                        'Klevers OÜ, регистрикод 14418217',
+                        'Адрес: Laeva 7, Tallinn',
+                        'E-mail: info@klevers.eu',
+                        'Телефон: +372 53402513',
+                        'Часы работы: пн–пт 9:00–17:00 по таллинскому времени',
+                        'Встречи: в офисе или онлайн, по договорённости',
+                    ]),
+                    $this->body([null, 'Submit a request using the form or pick a convenient time in the calendar.'])."\n".$this->listBlock(null, [
+                        'Klevers OÜ, registry code 14418217',
+                        'Address: Laeva 7, Tallinn',
+                        'E-mail: info@klevers.eu',
+                        'Phone: +372 53402513',
+                        'Office hours: Mon–Fri 9:00–17:00 Tallinn time',
+                        'Meetings: at the office or online, by arrangement',
+                    ]),
+                ),
+                'meta_title' => $this->t('Контакты Klevers — бесплатная консультация', 'Contact Klevers — free consultation'),
+                'meta_description' => $this->t(
+                    'Запишитесь на бесплатную консультацию 15–30 минут. Консалтинг и бухгалтерия в Эстонии на русском, эстонском и английском.',
+                    'Book a free 15–30 minute consultation. Consulting and accounting in Estonia in English, Estonian and Russian.',
+                ),
+            ],
+        ];
+    }
+
+    /** @param list<string> $items */
+    private function listBlock(?string $heading, array $items): string
+    {
+        return ($heading !== null ? '<h2>'.e($heading)."</h2>\n" : '')
+            .'<ul>'.implode('', array_map(fn (string $item) => '<li>'.e($item).'</li>', $items)).'</ul>';
     }
 
     /** @return array<int, array{0: string, 1: array, 2: array, 3: array, 4: array, 5: array, 6: array}> */

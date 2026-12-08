@@ -88,4 +88,6 @@ return [
     'error_403_title' => 'Juurdepääs keelatud',
     'error_403_text' => 'Teil puudub sellele lehele juurdepääs.',
     'prices_exclude_vat' => 'Hinnad ei sisalda käibemaksu.',
+    'home_cta' => 'Tasuta konsultatsioon 15–30 minutit',
+    'home_stats' => '60+ klienti · 8 aastat turul',
 ];

@@ -9,9 +9,10 @@
             @if ($page && filled($t($page, 'intro')))
                 <p class="mt-6 max-w-2xl text-lg text-muted">{{ $t($page, 'intro') }}</p>
             @endif
+            <p class="mt-4 text-sm font-semibold text-primary">{{ __('site.home_stats') }}</p>
             <div class="mt-8 flex flex-wrap gap-3">
                 @if ($contactUrl)
-                    <a href="{{ $contactUrl }}" class="rounded-md bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover">{{ __('site.cta_consultation') }}</a>
+                    <a href="{{ $contactUrl }}" class="rounded-md bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover">{{ __('site.home_cta') }}</a>
                 @endif
                 @if ($services->isNotEmpty())
                     <a href="#services" class="rounded-md border border-line bg-surface px-5 py-3 font-semibold hover:border-primary hover:text-primary">{{ __('site.nav_services') }}</a>

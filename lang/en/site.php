@@ -88,4 +88,6 @@ return [
     'error_403_title' => 'Access denied',
     'error_403_text' => 'You do not have permission to view this page.',
     'prices_exclude_vat' => 'Prices exclude VAT.',
+    'home_cta' => 'Free 15–30 minute consultation',
+    'home_stats' => '60+ clients · 8 years on the market',
 ];
