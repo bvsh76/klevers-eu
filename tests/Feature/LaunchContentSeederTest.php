@@ -32,7 +32,8 @@ class LaunchContentSeederTest extends TestCase
 
         $this->assertSame(7, Service::where('is_published', true)->count());
         $this->assertSame('Бюджетное планирование', Service::where('key', 'budget')->first()->getTranslation('title', 'ru'));
-        $this->assertNull(Service::where('key', 'tax')->first()->getTranslation('slug', 'et', false) ?: null);
+        $this->assertSame('maksunoustamine', Service::where('key', 'tax')->first()->getTranslation('slug', 'et'));
+        $this->assertSame('Konsultatsioon', Package::where('key', 'consultation')->first()->getTranslation('title', 'et'));
 
         $this->assertSame(
             ['budget', 'accounting', 'financial-management', 'aml-kyc'],
@@ -75,6 +76,38 @@ class LaunchContentSeederTest extends TestCase
             ->assertSee('Почему Klevers')
             ->assertSee('Start+')
             ->assertSee('Цены указаны без НДС');
+    }
+
+    public function test_rerun_fills_only_missing_translations(): void
+    {
+        $this->seed(SystemPagesSeeder::class);
+        $this->seed(LaunchContentSeeder::class);
+
+        $service = Service::where('key', 'budget')->first();
+        $service->setTranslation('title', 'ru', 'Правка из админки');
+        $service->forgetTranslation('title', 'et');
+        $service->forgetTranslation('slug', 'et');
+        $service->save();
+
+        $home = Page::where('key', 'home')->first();
+        foreach (['title', 'intro', 'body'] as $field) {
+            $home->forgetTranslation($field, 'et');
+        }
+        $home->setTranslation('title', 'et', 'Avaleht')->save();
+
+        $this->seed(LaunchContentSeeder::class);
+
+        $service->refresh();
+        $this->assertSame('Правка из админки', $service->getTranslation('title', 'ru'));
+        $this->assertSame('Eelarve planeerimine', $service->getTranslation('title', 'et'));
+        $this->assertSame('eelarve-planeerimine', $service->getTranslation('slug', 'et'));
+        $this->assertSame('Teie finantspartner äriks Eestis', $home->fresh()->getTranslation('title', 'et'));
+
+        $this->get('/et')->assertOk()
+            ->assertSee('Teie finantspartner äriks Eestis')
+            ->assertSee('60+ klienti · 8 aastat turul')
+            ->assertSee('Miks Klevers')
+            ->assertSee('Hinnad ei sisalda käibemaksu.');
     }
 
     public function test_rerun_does_not_overwrite_admin_edits(): void
