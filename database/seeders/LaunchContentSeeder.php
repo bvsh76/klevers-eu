@@ -201,6 +201,7 @@ class LaunchContentSeeder extends Seeder
                     'Klevers — maksu- ja finantsnõustamine ning raamatupidamine ettevõtjatele Eestis ja ELis. Meie lähenemine ja meeskond.',
                 ),
             ],
+            'privacy' => require __DIR__.'/content/privacy.php',
             'contacts' => [
                 'title' => $this->t('Свяжитесь с нами', 'Contact us', 'Võtke meiega ühendust'),
                 'intro' => $this->t(
